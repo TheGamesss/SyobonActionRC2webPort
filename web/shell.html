@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Syobon Action</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111317;
+      --panel: #1b1f27;
+      --panel-border: #303746;
+      --text: #f4f7fb;
+      --muted: #a7b2c4;
+      --accent: #ffd24d;
+      --accent-2: #78a8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top, rgba(120, 168, 255, 0.12), transparent 40%),
+        linear-gradient(180deg, #171b22 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+
+    .app {
+      width: min(1080px, 100%);
+      display: grid;
+      gap: 16px;
+    }
+
+    .hud {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      background: rgba(27, 31, 39, 0.88);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .hud h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      line-height: 1.1;
+    }
+
+    .hud p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .fullscreen-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, var(--accent), #ff9f43);
+      color: #1d1600;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+      white-space: nowrap;
+    }
+
+    .fullscreen-button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .fullscreen-button:active {
+      transform: translateY(0);
+    }
+
+    .frame {
+      position: relative;
+      width: min(100%, 960px);
+      margin: 0 auto;
+      aspect-ratio: 8 / 7;
+      border: 2px solid rgba(255, 210, 77, 0.7);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0a0d12;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000;
+      outline: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(12, 15, 20, 0.7), rgba(12, 15, 20, 0.92));
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .status-card {
+      width: min(420px, 100%);
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(17, 19, 23, 0.94);
+      border: 1px solid rgba(120, 168, 255, 0.35);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .status-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    progress {
+      width: 100%;
+      height: 14px;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #0f1218;
+    }
+
+    progress::-webkit-progress-bar {
+      background: #0f1218;
+    }
+
+    progress::-webkit-progress-value {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    progress::-moz-progress-bar {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    #output {
+      width: min(960px, 100%);
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--panel-border);
+      background: rgba(10, 13, 18, 0.82);
+      color: #ffdede;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #output[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding-top: 16px;
+      }
+
+      .hud {
+        flex-direction: column;
+      }
+
+      .fullscreen-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hud">
+      <div>
+        <h1>Open Syobon Action</h1>
+        <p>Click the game to focus it. Use <strong>Enter</strong> or <strong>Z</strong> to start, the arrow keys to move, and <strong>Up</strong> or <strong>Z</strong> to jump.</p>
+      </div>
+      <button class="fullscreen-button" id="fullscreen-button" type="button">Fullscreen</button>
+    </section>
+
+    <div class="frame">
+      <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+      <div class="overlay" id="loading">
+        <div class="status-card">
+          <strong id="status">Preparing game files...</strong>
+          <p id="detail">The first load can take a moment while the art, audio, and font data are unpacked.</p>
+          <progress id="progress" max="100" value="0"></progress>
+        </div>
+      </div>
+    </div>
+
+    <pre id="output" hidden></pre>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const loading = document.getElementById("loading");
+    const status = document.getElementById("status");
+    const detail = document.getElementById("detail");
+    const progress = document.getElementById("progress");
+    const output = document.getElementById("output");
+    const fullscreenButton = document.getElementById("fullscreen-button");
+
+    canvas.addEventListener("click", () => canvas.focus());
+
+    fullscreenButton.addEventListener("click", () => {
+      if (typeof Module !== "undefined" && Module.requestFullscreen) {
+        Module.requestFullscreen(false, false);
+      }
+      canvas.focus();
+    });
+
+    var Module = {
+      preRun: [],
+      postRun: [
+        function () {
+          loading.classList.add("hidden");
+          canvas.focus();
+        }
+      ],
+      canvas: canvas,
+      print: function (text) {
+        if (!text) {
+          return;
+        }
+        output.hidden = false;
+        output.textContent += text + "\n";
+      },
+      printErr: function (text) {
+        console.error(text);
+        if (!text) {
+          return;
+        }
+        output.hidden = false;
+        output.textContent += text + "\n";
+      },
+      setStatus: function (text) {
+        if (!text || /^running/i.test(text)) {
+          loading.classList.add("hidden");
+          return;
+        }
+
+        loading.classList.remove("hidden");
+
+        const match = text.match(/([^(]+)\((\d+(?:\.\d+)?)\/(\d+)\)/);
+        if (match) {
+          const current = parseFloat(match[2]);
+          const total = parseFloat(match[3]);
+          status.textContent = match[1].trim();
+          detail.textContent = current < total ? "Downloading and unpacking the packaged game data." : "Almost ready.";
+          progress.max = total || 100;
+          progress.value = current;
+        } else {
+          status.textContent = text;
+        }
+      },
+      monitorRunDependencies: function (left) {
+        if (left > 0) {
+          status.textContent = "Preparing game files...";
+          detail.textContent = "Remaining startup tasks: " + left;
+        }
+      }
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
