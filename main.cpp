@@ -1072,17 +1072,25 @@ void rpaint()
 	    else if (tmsgtype == 2) {
 		tmsgy = 0;
 		tmsgtype = 3;
+		tmsgwaitkeyarmed = 0;
 		tmsgtm = 15 + 1;
 	    }
 
 	    else if (tmsgtype == 3) {
 		xx[0] = 1200;
 		tmsgy += xx[0];
-		if (tmsgtm == 15 && WasAnyKeyPressed() == 0)
-		    tmsgtm++;
+		if (tmsgtm == 15) {
+		    if (tmsgwaitkeyarmed == 0) {
+			tmsgwaitkeyarmed = 1;
+			tmsgtm++;
+		    } else if (WasAnyKeyPressed() == 0) {
+			tmsgtm++;
+		    }
+		}
 		if (tmsgtm == 1) {
 		    tmsgtm = 0;
 		    tmsgtype = 0;
+		    tmsgwaitkeyarmed = 0;
 		    tmsgy = 0;
 		}
 	    }			//1

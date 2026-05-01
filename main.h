@@ -158,6 +158,7 @@ int titem[tmax], txtype[tmax];
 
 //メッセージブロック
 int tmsgtm, tmsgtype, tmsgx, tmsgy, tmsgnobix, tmsgnobiy, tmsg;
+int tmsgwaitkeyarmed;
 void ttmsg();
 void txmsg(string x, int a);
 void setfont(int x, int y);
